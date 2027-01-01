@@ -76,10 +76,61 @@ function loadMedia(){if(!db)return;let req=db.transaction('files').objectStore('
 file.onchange=async()=>{try{for(let f of file.files){await writeMedia('put',{id:prefix+Date.now()+'-'+Math.random(),type:f.type,blob:f,caption:f.name})}loadMedia()}catch(e){alert('附件保存失败，请检查浏览器存储空间。')}file.value=''};
 // Separate competitor records and risk checklist
 let risk=$('riskNew');Array.from(risk.children).filter(x=>x.tagName!=='H2').forEach(x=>x.remove());
-let cb=el('div');cb.className='v5box';cb.append(el('h3','竞对情况'));
-if(!state.competitors)state.competitors=(bt?['零食有鸣','美宜佳','兜点零食','中业爱民便利店']:['零食很忙','美宜佳']).map(name=>({name,price:'',goods:'',ops:''}));
-let cards=el('div');cb.append(cards);function renderComp(){cards.replaceChildren();state.competitors.forEach((c,i)=>{let card=el('div');card.className='v5box';[['name','店名'],['price','产品定价'],['goods','货物种类'],['ops','经营情况']].forEach(([k,t])=>{let l=el('label',t),v=el('input');v.value=c[k]||'';v.oninput=()=>{c[k]=v.value;save()};l.append(v);card.append(l)});card.append(btn('× 删除竞对',()=>{state.competitors.splice(i,1);renderComp();save()}));cards.append(card)})}
-cb.append(btn('＋ 增加竞对',()=>{state.competitors.push({name:'新竞对',price:'',goods:'',ops:''});renderComp();save()}));renderComp();risk.append(cb);
+let cb=el('div');cb.className='v5box competitorUI';cb.append(el('h3','竞对情况'));
+if(!state.competitors)state.competitors=(bt?['零食有鸣（岗头中心市场店）','兜点零食（中新店）','零食很忙（广东深圳岗头店）','美宜佳（中新路店）','美宜佳（中心围粤34893店）','中业爱民便利店（中心八巷店）']:['零食很忙','美宜佳']).map(name=>({name}));
+const presets=['同款售价','门前客流','成交情况','营业时间','商品种类','经营情况'];
+state.competitors.forEach(c=>{if(!Array.isArray(c.items)){
+let old={price:'同款售价',goods:'商品种类',ops:'经营情况'};
+c.items=presets.map(label=>({label,value:''}));
+Object.entries(old).forEach(([k,label])=>{if(c[k])c.items.find(x=>x.label===label).value=c[k]});
+}});
+let uiStyle=el('style');uiStyle.textContent=`
+.competitorUI .compTabs{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0}
+.competitorUI .compTab{display:flex;align-items:center;border:1px solid #b8cbbd;border-radius:9px;background:white;overflow:hidden}
+.competitorUI .compTab.active{background:#17664e;border-color:#17664e}
+.competitorUI .compTab button{border:0;border-radius:0;background:transparent;padding:8px 11px}
+.competitorUI .compTab.active button{color:white}
+.competitorUI .compTab .closeTab{padding:8px;color:inherit;border-left:1px solid #b8cbbd}
+.competitorUI .compTab.active .closeTab{border-color:#699685}
+.competitorUI .compPanel{background:white;border:1px solid #c6d8cc;border-radius:12px;padding:14px}
+.competitorUI .compField{display:grid;grid-template-columns:minmax(90px,1fr) minmax(140px,3fr) auto;gap:8px;align-items:start;margin:10px 0}
+.competitorUI .compField textarea{min-height:42px;resize:vertical}
+.competitorUI .compField input,.competitorUI .compField textarea,.competitorUI select{font:inherit;border:1px solid #b8cbbd;border-radius:7px;padding:8px;min-width:0;width:100%;box-sizing:border-box}
+.competitorUI .compAdd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.competitorUI .compAdd select{width:auto}
+@media(max-width:600px){.competitorUI .compField{grid-template-columns:1fr auto}.competitorUI .compField textarea{grid-column:1;grid-row:2}.competitorUI .compField button{grid-column:2;grid-row:1}}
+`;document.head.append(uiStyle);
+let tabs=el('div'),panel=el('div'),undo=el('div'),selected=0,lastDeleted=null;
+tabs.className='compTabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','竞对店铺');
+panel.className='compPanel';panel.setAttribute('role','tabpanel');
+cb.append(tabs,panel,undo);
+function renderComp(){
+tabs.replaceChildren();panel.replaceChildren();panel.hidden=!state.competitors.length;
+state.competitors.forEach((c,i)=>{
+let wrap=el('div');wrap.className='compTab'+(i===selected?' active':'');
+let tab=btn(c.name||'未命名竞对',()=>{selected=i;renderComp()});tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(i===selected));tab.id='competitorTab'+i;
+tab.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();selected=(i+(e.key==='ArrowRight'?1:-1)+state.competitors.length)%state.competitors.length;renderComp();$('competitorTab'+selected)?.focus()}};
+let del=btn('×',()=>{lastDeleted={item:state.competitors.splice(i,1)[0],index:i};selected=Math.max(0,Math.min(selected>=i?selected-1:selected,state.competitors.length-1));renderComp();save();showUndo()});del.className='closeTab';del.title='删除该竞对';del.setAttribute('aria-label','删除 '+(c.name||'竞对'));
+wrap.append(tab,del);tabs.append(wrap);
+});
+tabs.append(btn('＋ 增加竞对',()=>{state.competitors.push({name:'新竞对',items:presets.map(label=>({label,value:''}))});selected=state.competitors.length-1;renderComp();save();panel.querySelector('input')?.focus()}));
+let c=state.competitors[selected];if(!c)return;
+panel.setAttribute('aria-labelledby','competitorTab'+selected);
+let l=el('label','店名'),name=el('input');name.value=c.name||'';name.oninput=()=>{c.name=name.value;let tab=$('competitorTab'+selected);if(tab)tab.textContent=c.name||'未命名竞对';save()};l.append(name);panel.append(l);
+let rows=el('div');panel.append(rows);
+function renderRows(){rows.replaceChildren();c.items.forEach((item,j)=>{
+let row=el('div');row.className='compField';
+let label=el('input');label.value=item.label;label.setAttribute('aria-label','项目名称');label.oninput=()=>{item.label=label.value;save()};
+let value=el('textarea');value.value=item.value||'';value.rows=1;value.placeholder='填写观察结果';value.setAttribute('aria-label',item.label||'项目内容');value.oninput=()=>{item.value=value.value;save()};
+let del=btn('×',()=>{c.items.splice(j,1);renderRows();save()});del.title='删除此项目';del.setAttribute('aria-label','删除 '+item.label);
+row.append(label,value,del);rows.append(row)
+})}
+renderRows();let add=el('div');add.className='compAdd';let choice=el('select');choice.setAttribute('aria-label','新增项目类型');
+['自定义项目',...presets].forEach(t=>{let o=el('option',t);o.value=t;choice.append(o)});
+add.append(choice,btn('＋ 增加项目',()=>{c.items.push({label:choice.value,value:''});renderRows();save()}));panel.append(add);
+}
+function showUndo(){undo.replaceChildren();if(!lastDeleted)return;undo.append(el('span','已删除竞对 '),btn('撤销',()=>{state.competitors.splice(lastDeleted.index,0,lastDeleted.item);selected=lastDeleted.index;lastDeleted=null;undo.replaceChildren();renderComp();save()}))}
+renderComp();risk.append(cb);
 let rb=el('div');rb.className='v5box';rb.append(el('h3','风险建议'));
 let risks=['核实租期、递增租金及退租条款','核实烟草零售许可及经营主体','按品类核实采购价、售价和损耗','验证普通工作日与周末有效客流','检查低价竞对和促销压力','核实加盟费、供货限制及返利条件','评估库存周转、临期与压货','核实水电、冷柜能耗及设备维修','核实排班、用工成本与休息安排','核实押金退还、优惠兑现及现金储备'];
 risks.forEach((r,i)=>{let row=el('div');row.className='v5risk'+(state.risks[i]?' done':'');let c=el('input');c.type='checkbox';c.checked=!!state.risks[i];c.style.width='auto';c.onchange=()=>{state.risks[i]=c.checked;row.classList.toggle('done',c.checked);save()};row.append(c,el('span',r));rb.append(row)});risk.append(rb);
