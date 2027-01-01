@@ -1,251 +1,47 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>天福便利店 · 选址与盈利分析</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天福便利店 · 坂田铺位评估</title>
 <style>
-:root{--bg:#f3f5f1;--paper:#fff;--ink:#20342d;--muted:#64746b;--line:#dce4dd;--green:#176747;--soft:#e7f3e9;--amber:#946114;--warm:#fff3dd;--red:#a74338;--shadow:0 5px 22px #223a2910}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}a{color:var(--green)}button,input,select{font:inherit}button{cursor:pointer}header{background:#173e30;color:#fff;padding:38px max(5vw,22px) 30px}header .inner,main,nav .inner{max-width:1160px;margin:auto}.eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:#a9d9b7}h1{font-size:clamp(27px,4.5vw,46px);line-height:1.22;margin:12px 0 10px;letter-spacing:-1px}header p{color:#d1e2d6;margin:0}nav{position:sticky;top:0;background:#fffffff2;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:4}nav .inner{display:flex;gap:22px;align-items:center;padding:11px 20px;overflow:auto;white-space:nowrap}nav a{text-decoration:none;font-weight:650;font-size:14px}nav button{margin-left:auto;white-space:nowrap}main{padding:22px 20px 60px}section{scroll-margin-top:70px;margin:0 0 28px}h2{font-size:24px;margin:0 0 14px;line-height:1.35}h3{font-size:17px;margin:0 0 10px}p{margin:8px 0}.muted,small{color:var(--muted)}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}.grid{display:grid;gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.verdict{border-left:5px solid #c68b2d;background:linear-gradient(110deg,#fffaf0,#fff);margin-bottom:14px}.badge{display:inline-block;border-radius:30px;padding:3px 11px;font-size:12px;font-weight:700;background:var(--soft);color:var(--green)}.warn{background:var(--warm);color:var(--amber)}.metric{font-size:clamp(23px,3.5vw,34px);font-weight:750;letter-spacing:-1px;color:var(--green);line-height:1.3;margin:7px 0}.metric small{font-size:13px;letter-spacing:0}.label{color:var(--muted);font-size:13px;font-weight:650}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.field{display:grid;gap:4px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}input[type=number],select{width:100%;border:1px solid #cbd8ce;border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink)}input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #34875d;outline-offset:2px}.button,button{border:1px solid #cad8cd;background:white;color:var(--green);border-radius:9px;padding:7px 12px;font-weight:650}.button.primary{background:var(--green);color:white;border-color:var(--green)}.divider{border-top:1px solid var(--line);margin:15px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f1f5f0;color:#41574b;font-size:13px;white-space:nowrap}tr:last-child td{border-bottom:0}.positive{color:var(--green);font-weight:700}.negative{color:var(--red);font-weight:700}.note{border-radius:10px;background:#f2f6f0;padding:11px 13px;font-size:13px;color:#475c4c}.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.check input{margin-top:5px;accent-color:var(--green);width:17px;height:17px;flex:none}.check:last-child{border:0}.check strong{display:block}.check small{display:block}.bar{height:8px;background:#e2e9e2;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);transition:width .2s}.chart svg{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.list{padding-left:20px;margin:8px 0}.list li{margin:5px 0}.foot{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}.money{font-variant-numeric:tabular-nums}.breakcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}.breakcard{background:#edf5ed;border-radius:10px;padding:10px;font-size:12px;color:#405849}.breakcard b{display:block;font-size:17px;color:var(--green)}.barrow{display:grid;grid-template-columns:minmax(92px,1fr) minmax(110px,2fr) minmax(75px,1fr);align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}.bartrack{position:relative;height:20px;background:#eef1ed;border-radius:4px;overflow:hidden}.bartrack .zero{position:absolute;top:0;bottom:0;width:2px;background:#84978a;z-index:2}.bartrack .fill{position:absolute;top:3px;height:14px;border-radius:3px}.barrow small{display:block;font-size:11px}.barvalue{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.barrow .tag{font-size:10px;color:var(--green);background:var(--soft);border-radius:5px;padding:2px 4px}.barcap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:12px}@media(max-width:560px){.breakcards{grid-template-columns:1fr}.barrow{gap:5px;grid-template-columns:85px minmax(75px,1fr) 72px}.barvalue{font-size:12px}}.costrow{display:grid;grid-template-columns:24px minmax(75px,1fr) minmax(75px,110px) 36px;gap:7px;align-items:center;margin:7px 0}.costrow input[type=checkbox]{accent-color:var(--green)}.costrow input[type=text]{width:100%;min-width:0;border:1px solid #cbd8ce;border-radius:8px;padding:8px;color:var(--ink)}.costrow input[type=number]{padding:8px}.costrow button{padding:5px}.breakeven td{background:#e7f3e9;font-weight:700}.costtotal{font-weight:700;color:var(--green);text-align:right}.costactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tight p{margin:4px 0}
-@media(max-width:760px){.two,.four{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.card{padding:15px}main{padding:15px 12px 40px}nav .inner{gap:14px;padding:9px 12px}header{padding:26px 16px}.metric{font-size:24px}}
-@media print{nav,button{display:none!important}body{background:#fff}header{background:#fff;color:#20342d;padding:12px 0}header p,.eyebrow{color:#405548}main{padding:0}.card{box-shadow:none;break-inside:avoid}section{break-inside:auto}.grid{gap:8px}input,select{border:0;padding:0}}
-.funding-panel{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;scroll-margin-top:75px}.funding-panel .fields{align-items:end}.funding-panel .metric{margin:4px 0}.funding-panel small{display:block;font-size:12px}.funding-panel .note{margin-top:12px}</style>
-</head>
-<body>
-<header><div class="inner"><div class="eyebrow">铺位投资评估 · 深圳龙岗</div><h1>天福便利店选址与盈利分析</h1><p>荟鲜果园铺位 · 鸿基路商业街 · 合伙投资决策报告</p></div></header>
-<nav><div class="inner"><a href="#summary">汇总结论</a><a href="#facts">已知信息</a><a href="#model">利润模拟</a><a href="#funding">启动与回本</a><a href="#traffic">客流判断</a><a href="#checks">核查清单</a><button onclick="window.print()">打印 / 保存 PDF</button></div></nav>
-<main>
-<section id="summary">
-<div class="card verdict"><span class="badge warn">当前结论 · 暂缓付款</span><h2 style="margin:10px 0 4px">有商业基础，稳定盈利能力尚未验证</h2><p>转角门面靠近批发城入口，具备商户与晚间街道客流机会。白天批发城偏冷清、同侧已有零食很忙、对面已有美宜佳，晚间视频又受到临时活动影响。现有证据不足以支持稳定月赚 2万～3万元。</p><p><strong>决策建议</strong>　先取得加盟报价、真实毛利、烟草许可条件和普通日客流数据，再决定是否支付转让费。</p></div>
-<div class="grid four">
-<div class="card"><div class="label">已知报价</div><div class="metric">37万</div><small>32万开店报价＋5万转让费</small></div>
-<div class="card"><div class="label">准备资金预算</div><div class="metric">约43万</div><small>含假设押金、首租及备用金</small></div>
-<div class="card"><div class="label">现金保本日销</div><div id="sumCash" class="metric">—</div><small>按当前模拟参数</small></div>
-<div class="card"><div class="label">含折旧及老板报酬保本</div><div id="sumFull" class="metric">—</div><small>两位合伙人均计劳动报酬</small></div>
-</div></section>
-<section id="facts"><h2>01　已知信息与待确认项</h2>
-<div class="grid two">
-<div class="card"><h3>已提供的开店条件</h3><div class="tablewrap"><table><tr><th>项目</th><th>当前信息</th></tr>
-<tr><td>品牌与位置</td><td>天福；深圳龙岗鸿基路荟鲜果园铺位</td></tr>
-<tr><td>开店报价</td><td>约32万元，含装修、货物等，明细待核实</td></tr>
-<tr><td>转让费</td><td>约5万元，内容及合同待核实</td></tr>
-<tr><td>月租</td><td>8500元，物业费与递增待核实</td></tr>
-<tr><td>合作方式</td><td>两人各出资50%，分红及工资另行约定</td></tr>
-<tr><td>人员</td><td>拟两位合伙人＋一名外聘，工资约4000元/月</td></tr>
-<tr><td>盈利目标</td><td>全店每月2万～3万元，是否含老板报酬待明确</td></tr>
-<tr><td>折旧参考</td><td>朋友估计200元/天，尚无资产明细支持</td></tr></table></div></div>
-<div class="card"><h3>现场观察与证据边界</h3><ul class="list">
-<li>批发城入口靠近铺位，转角有展示面，实际经过门前比例未知。</li>
-<li>白天批发城下午偏冷清，晚间19～21点有行人及家庭客群。</li>
-<li>视频中有临时活动摊位，不能据此推算常态全天客流。</li>
-<li>同侧约5家转让店均为服装店，转让原因未知。</li>
-<li>同侧零食很忙、对面美宜佳存在竞争；周边还有麦当劳等餐饮。</li>
-<li>周边有住宅和工业园。对面居民跨路购物可能受美宜佳分流。</li></ul>
-<div class="note">公开资料中的龙新社区约7.4万人、10个工业园、559家企业，覆盖约5平方公里。不能直接当成该铺位客流。<a href="https://www.lg.gov.cn/bmzz/bljdb/wmfw/ggfw/sqgzz/content/post_12591311.html" target="_blank" rel="noopener">查看政府资料</a></div>
-</div></div></section>
-<section id="model"><h2>02　交互式盈利模拟</h2>
-<div class="grid two">
-<div class="card"><h3>调整经营假设</h3><p class="muted">调整营业额、毛利率和费用，实时查看月度盈利。默认值为模拟假设。浏览器允许本地存储时自动保存修改。</p>
-<div class="fields">
-<label class="field">人员方案<select id="plan"><option value="full">两位老板＋全职员工</option><option value="part">两位老板＋高峰兼职</option><option value="custom">自定义月开支</option></select></label>
-<label class="field">日均营业额（元）<input id="sales" type="number" min="0" step="100" value="6000"></label>
-<label class="field">月营业天数<input id="days" type="number" min="1" max="31" step="1" value="30"></label>
-<label class="field">毛利率（%，已扣损耗）<input id="margin" type="number" min="1" max="100" step=".5" value="18"></label>
-<label class="field">每日折旧（元）<input id="dep" type="number" min="0" step="10" value="200"></label>
-<label class="field">每位合伙人月劳动报酬（元）<input id="owner" type="number" min="0" step="100" value="4000"></label>
-<label class="field">月现金开支合计（元）<input id="fixed" type="number" value="18500" readonly></label>
-
-</div>
-<div class="divider"></div><div class="row"><h3>月开支构成</h3><button id="reset">恢复默认</button></div>
-<div id="costs"></div>
-<p class="note">本模型的毛利率按销售额扣除商品进货成本和损耗后计算，默认18%仅为假设。支付手续费如未包含在毛利中，请计入自定义开支。税费、融资利息尚未单列。</p>
-</div>
-<div class="card"><h3>当前情景结果</h3>
-<div class="grid two">
-<div><div class="label">月营业额</div><div class="metric" id="revenue">—</div></div>
-<div><div class="label">月现金经营结余</div><div class="metric" id="cash">—</div></div>
-<div><div class="label">扣折旧后利润</div><div class="metric" id="profit">—</div></div>
-<div><div class="label">扣折旧及两位合伙人报酬后</div><div class="metric" id="economic">—</div></div>
-</div><div class="divider"></div>
-<div class="row"><span>日销达到月利润2万</span><strong id="target2">—</strong></div>
-<div class="row"><span>日销达到月利润3万</span><strong id="target3">—</strong></div>
-<small>以上目标扣除折旧，未扣合伙人劳动报酬及税费。</small>
-<div class="divider"></div><h3>本月利润怎么计算</h3>
-<div id="profitSteps" class="note"></div>
-<small>外聘员工工资计入月现金开支。两位合伙人的劳动报酬单独在最后扣除，每人按左侧设定金额计算。</small><div id="funding" class="funding-panel"><h3>启动资金与回本</h3>
-<div class="fields"><label class="field">启动资金（元，双方合计）<input id="capital" type="number" min="0" step="1000" value="430000"></label>
-<div><div class="label">预计静态回本周期</div><div id="payback" class="metric">—</div></div></div>
-<p class="note">启动资金用于单独计算回本，不参与月利润。默认43万元包含报价37万元及假设押金、首租和备用资金，可按实际修改。</p>
-<p id="paybackDetail" class="muted"></p><small>按启动资金除以扣除两位老板报酬后的月现金结余估算，未计税费、库存变化、追加投入及退出残值。折旧无需再次从现金结余扣除。</small></div>
-
-</div></div>
-<div class="card chart" style="margin-top:14px"><h3>日销与月利润关系</h3><div class="legend"><span><i class="dot" style="background:#176747"></i>扣折旧后</span><span><i class="dot" style="background:#bd8126"></i>再扣两位老板报酬</span></div><div id="chart"></div></div>
-<div class="card" style="margin-top:14px"><h3>营业额情景对照</h3><p class="muted">每行对应一种营业额。左侧为亏损，右侧为盈利。</p><label class="field" style="max-width:290px">图表利润口径<select id="basis"><option value="economic">扣折旧及两位老板报酬</option><option value="profit">扣折旧后</option><option value="cash">现金经营结余</option></select></label><div id="breakCards" class="breakcards"></div><details open><summary style="cursor:pointer;font-weight:700">编辑营业额情景</summary><p class="muted">日销和月销均可填写，另一项按月营业天数自动换算。</p><div id="scenarioEditor"></div><button id="addScenario" type="button">＋ 增加营业额情景</button></details><div id="bars"></div><details style="margin-top:15px"><summary style="cursor:pointer;color:var(--green);font-weight:700">展开完整明细表</summary><p class="muted">表中单独标出现金保本、含折旧保本、含老板报酬保本三条线。金额四舍五入显示。</p><div class="tablewrap"><table><thead><tr><th>日销</th><th>月销</th><th>月现金结余</th><th>扣折旧后</th><th>再扣老板报酬</th><th>平衡线 / 状态</th></tr></thead><tbody id="scenarios"></tbody></table></div></details></div>
-</section>
-<section id="traffic"><h2>03　客流与竞争判断</h2>
-<div class="grid two">
-<div class="card"><h3>客源优先级</h3><table><tr><th>来源</th><th>判断</th></tr>
-<tr><td>同侧商户及员工</td><td>重点核实重复购买、送水及采购习惯</td></tr>
-<tr><td>批发城出入口</td><td>入口近，需统计经过门前的比例</td></tr>
-<tr><td>晚间商业街</td><td>有活动客流，需剔除临时活动影响</td></tr>
-<tr><td>对面住宅</td><td>辅助客源，过街及美宜佳影响转化</td></tr></table></div>
-<div class="card"><h3>订单需求估算</h3><p>假设客单价18元，按当前日销目标，每天需要的订单数约为</p><div id="orders" class="metric">—</div><p class="muted">实际客单价和购买转化率需通过同类门店数据验证。进店人数与成交单数可能不同。</p>
-<p class="note">建议活动结束后选择两个普通工作日和一个周末，分别观察早、中、下班及晚间。固定门前计数线，避免重复统计入口和街道行人。</p></div></div>
-</section>
-<section id="checks"><h2>04　付款前核查清单</h2>
-<div class="card"><div class="row"><h3>关键项目进度</h3><strong id="progress">0 / 12</strong></div><div class="bar"><i id="bar" style="width:0"></i></div><div id="checklist"></div>
-<p class="muted">勾选只代表你已完成核查，结果仍需由你和合伙人判断。浏览器允许本地存储时会保存勾选状态。</p><button id="clear">清空勾选</button></div>
-</section>
-<section><h2>05　最终汇总</h2><div class="card verdict tight"><span class="badge warn">建议继续核查</span>
-<p id="finalModel"></p><p><strong>投资判断</strong>　当前没有普通日实际流水或可靠门前客流，无法判断能否稳定达到盈利目标。若核实后的正常日销不足以覆盖劳动报酬与折旧，应优先重新谈价、调整人员方案或放弃该铺位。</p>
-<p><strong>资金判断</strong>　37万元为目前报价之和；43万元为含假设押金、首月租金及备用资金的预算。押金与备用金可能回收或尚未支出，需核对是否已包含在32万元中。</p>
-<p><strong>下一步</strong>　先取得书面报价和租约，确认烟草许可条件，核实可比门店真实流水与毛利，再完成普通日客流调查。</p></div></section>
-<div class="foot">本报告用于投资情景分析。数据来自用户提供的信息、现场照片及视频抽样画面，公开资料仅作区域背景。模型不保证收益，未计税费、贷款利息及实际库存资金变化。固定资产折旧参考 <a href="https://kjs.mof.gov.cn/zt/kjzzss/kuaijizhunzeshishi/200806/t20080618_46213.htm" target="_blank" rel="noopener">财政部固定资产准则</a>。</div>
-</main>
+*{box-sizing:border-box}body{margin:0;background:#eef2ee;color:#21352e;font:16px/1.65 system-ui,"Microsoft Yahei",sans-serif}header{background:#153e32;color:white;padding:42px max(5vw,20px)}h1{font-size:clamp(26px,5vw,44px);margin:6px 0}h2{margin:0 0 16px;font-size:24px}h3{margin:0 0 10px}p{margin:8px 0}main,nav{max-width:1180px;margin:auto;padding:20px}nav{display:flex;gap:12px;flex-wrap:wrap}a{color:#126d50}header a{color:#d8ffdf}section,.card{background:#fff;border:1px solid #d6e1d9;border-radius:16px;padding:22px;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}.card{margin:0}.metric{font-size:30px;font-weight:750;color:#126d50}.muted{color:#586b60;font-size:14px}.warn{background:#fff2d9;border-left:4px solid #c38a21;padding:14px;border-radius:8px}.tag{font-size:13px;letter-spacing:.08em;color:#c4e7ce}input,select,button{font:inherit;border:1px solid #b8cbbd;border-radius:8px;padding:8px;background:white;color:#21352e}input{width:100%}label{display:block;font-size:14px}button{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid #e0e7e1} .barrow{display:grid;grid-template-columns:90px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.track{background:#e7eee8;border-radius:5px;height:17px;overflow:hidden}.fill{height:100%;background:#318466;border-radius:5px}.neg{color:#b33d35}.pos{color:#126d50}.scroll{overflow:auto}details{margin:12px 0}footer{padding:20px;color:#586b60}
+</style>
+<header><div class="tag">深圳龙岗 · 坂田 · 新铺位投资评估</div><h1>天福便利店选址与盈利分析</h1><p>润心仁爱大药房附近铺位 · 零食折扣与传统便利店混合经营</p><a href="hongji.html">返回原鸿基路报告</a></header>
+<nav><a href="#summary">决策结论</a><a href="#traffic">客流实测</a><a href="#cost">启动成本</a><a href="#model">盈利模拟</a><a href="#checks">核查清单</a></nav>
+<main><section id="summary"><h2>01 决策结论</h2><div class="warn"><b>建议暂缓付款，先验证常态客流和毛利。</b><p>铺位有商业街及住宅方向客流机会，附近零食有鸣、兜点零食、美宜佳会争夺订单。现有记录仅覆盖一个未注明日期的晚间时段，不能证明全天销售额。河道与道路会限制跨侧客流。图示未来地铁站时间和位置未经核实，不计入基础收益。</p></div>
+<div class="grid" style="margin-top:16px"><div class="card"><div class="muted">报价优惠后</div><div class="metric">40.77万</div><div class="muted">手写报价，需书面确认</div></div><div class="card"><div class="muted">已记录步行人流</div><div class="metric">3,016人</div><div class="muted">16:45–23:00，25个15分钟段</div></div><div class="card"><div class="muted">峰值时段</div><div class="metric">311人</div><div class="muted">18:30–18:45，经过人数</div></div></div></section>
+<section id="traffic"><h2>02 客流实测</h2><p>来自用户调研表。步行经过不等于进店，进店及成交栏为空。电动车926辆、机动车57辆，不直接计入步行客流。日期、天气和计数线待确认。</p><div id="trafficChart"></div><details><summary>查看原始分段数据</summary><div class="scroll"><table><thead><tr><th>时段</th><th>步行人数</th><th>电动车</th><th>机动车</th></tr></thead><tbody id="raw"></tbody></table></div></details><p class="muted">视频为 HEVC 编码，当前环境未能解码画面。客流量采用表格记录，尚未与视频逐帧核对。示意图中红框为意向铺位，周边品牌位置以用户示意为准。</p>
+<h3>从经过到成交</h3><div class="grid"><label>观察时段步行人数<input id="people" type="number" min="0" value="3016"></label><label>经过者成交比例（% 假设）<input id="conversion" type="number" min="0" max="100" value="5"></label><label>客单价（元 假设）<input id="ticket" type="number" min="0" value="18"></label></div><p id="trafficResult" class="metric"></p><p class="muted">仅为观察时段的潜在销售额，不是实测流水。其他时段、配送订单及重复经过另行核实。</p></section>
+<section id="cost"><h2>03 启动成本</h2><p>根据手写报价录入。字迹不清项目暂用编号，需向品牌方确认。押金、库存与费用性质影响回本口径。</p><table><thead><tr><th>项目</th><th>报价（元）</th></tr></thead><tbody id="costRows"></tbody></table><div class="grid" style="margin-top:14px"><label>优惠金额（元）<input id="discount" type="number" value="63000" min="0"></label><label>额外周转金（元，假设）<input id="reserve" type="number" value="30000" min="0"></label></div><p id="costResult" class="metric"></p><p id="share" class="muted"></p></section>
+<section id="model"><h2>04 盈利与回本模拟</h2><p class="muted">所有默认经营参数为假设，可直接修改。混合毛利须用各品类销售占比加权，并扣除损耗。烟草须先核实许可。</p>
+<div class="grid"><label>日均营业额（元）<input id="sales" type="number" min="0" value="6000"></label><label>月营业天数<input id="days" type="number" min="1" max="31" value="30"></label><label>扣损耗后综合毛利率（%）<input id="margin" type="number" min="0" max="100" value="20"></label><label>月租（元，待核实）<input id="rent" type="number" min="0" value="10000"></label><label>员工工资及用工成本（元/月）<input id="staff" type="number" min="0" value="5500"></label><label>水电及其他月开支（元）<input id="other" type="number" min="0" value="4500"></label><label>合伙人数量<input id="owners" type="number" min="0" value="2"></label><label>每位合伙人月劳动报酬（元）<input id="pay" type="number" min="0" value="4000"></label><label>月折旧（元，假设）<input id="dep" type="number" min="0" value="3000"></label></div>
+<div class="grid" style="margin-top:18px" id="results"></div><p id="targets"></p><h3>日销情景对照</h3><p class="muted">利润已扣月开支、折旧和合伙人报酬，未计税费及利息。绿色为正，红色为负。</p><div id="scenarios"></div><p class="muted">回本按扣除合伙人劳动报酬后的现金结余计算，未计税费、库存变化、残值和追加投入。折旧不重复扣现金。</p></section>
+<section id="checks"><h2>05 付款前核查</h2><div id="checksList"></div><p id="progress" class="muted"></p></section>
+<section><h2>06 经营判断</h2><p>零食低价引流会压低综合毛利。对照周边价格后，分别核算零食、饮料、烟酒、日用品的进价、售价、损耗和返利。对比没有烟草许可的情景。先确认品牌是否允许该店型及供货价格。</p><p>按普通工作日和周末补测早、中、晚门前经过人数，分开记录进店与成交。核实对面商户实际分流、租金押付、装修与设备报价、库存及保证金能否退回。地铁规划以官方公告为准。</p><p>参考 <a href="https://www.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_0aae133a911e4974ad02cc0f0360c20d.html">烟草专卖许可证管理办法</a>。本报告为情景模拟，不能保证盈利。</p></section>
+<footer>数据来源为用户提供的调研表、手写报价与示意图。页面输入仅在当前浏览器中生效。</footer></main>
 <script>
-const $=id=>document.getElementById(id);
-const fmt=n=>Math.round(n).toLocaleString('zh-CN');
-const yuan=n=>fmt(n)+'元';
-const num=(id,min=0,max=Infinity)=>Math.min(max,Math.max(min,Number($(id).value)||0));
-const checks=[
-['取得32万元分项报价','装修、设备、库存、加盟费、保证金及增项','天福'],
-['确认转让费内容','设备归属、交接及退款条件','转让方'],
-['确认租约全部费用','押付、物业、水电、租期、涨租与招牌许可','房东'],
-['核实烟草零售许可','向当地主管部门确认该地址及经营主体的申请条件','主管部门'],
-['取得可比门店真实数据','连续3个月流水、进货成本、损耗及淡旺季','天福'],
-['核实实际毛利率','按品类销售占比及进销差价计算','天福 / 财务'],
-['统计普通日门前客流','两个工作日和一个周末，分时段记录','现场'],
-['核实竞争店经营情况','观察美宜佳、零食很忙及周边便利店','现场'],
-['调查商户购买习惯','访问10～20家商户，核实饮水采购渠道','现场'],
-['确认营业时长与排班','双方全职时间、休假、兼职及用工成本','合伙人 / 天福'],
-['核实折旧与税费','设备装修清单、使用年限、税费及融资成本','财务'],
-['签署合伙协议','出资、报酬、分红、亏损、退出及追加投入','合伙人']];
-const presets={
- full:[['房租',8500],['外聘员工工资',4000],['社保等估算',1500],['水电',2500],['品牌及系统费',1000],['网络维修等',1000]],
- part:[['房租',8500],['水电',2500],['品牌及系统费',1000],['网络维修等',1000],['兼职预算',2500]]
-};
-let custom=presets.full.map(([name,amount])=>({name,amount,on:true}));
-let scenarioValues=[3000,4000,5000,6000,7000,8000,9000,10000,12000];
-function renderScenarioEditor(){
- const d=num('days',1,31);
- $('scenarioEditor').innerHTML=scenarioValues.map((v,i)=>'<div class="costrow" style="grid-template-columns:minmax(60px,1fr) minmax(60px,1fr) 36px"><label class="field"><small>日销（元）</small><input type="number" min="0" step="100" data-s="'+i+'" data-unit="day" value="'+Math.round(v*100)/100+'"></label><label class="field"><small>月销（元）</small><input type="number" min="0" step="100" data-s="'+i+'" data-unit="month" value="'+Math.round(v*d*100)/100+'"></label><button type="button" data-sremove="'+i+'" aria-label="删除情景">×</button></div>').join('');
-}
-$('scenarioEditor').addEventListener('input',ev=>{
- const el=ev.target;if(el.dataset.s===undefined)return;
- const i=Number(el.dataset.s),d=num('days',1,31),v=Math.max(0,Number(el.value)||0);
- scenarioValues[i]=el.dataset.unit==='day'?v:v/d;
- const other=el.parentElement.parentElement.querySelector('[data-unit="'+(el.dataset.unit==='day'?'month':'day')+'"]');
- other.value=Math.round((el.dataset.unit==='day'?v*d:v/d)*100)/100;update();
-});
-$('scenarioEditor').addEventListener('click',ev=>{
- const i=ev.target.dataset.sremove;if(i===undefined)return;
- scenarioValues.splice(Number(i),1);renderScenarioEditor();update();
-});
-$('addScenario').onclick=()=>{scenarioValues.push(0);renderScenarioEditor();update();};
-$('days').addEventListener('change',renderScenarioEditor);
-const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function totalCost(){
- const p=$('plan').value;
- return p==='custom'?custom.reduce((s,r)=>s+(r.on?Math.max(0,Number(r.amount)||0):0),0):presets[p].reduce((s,r)=>s+r[1],0);
-}
-function renderCosts(){
- const p=$('plan').value;
- if(p==='custom'){
-  $('costs').innerHTML='<p class="muted">勾选参与计算的项目，可修改名称和金额。</p>'+custom.map((r,i)=>'<div class="costrow"><input type="checkbox" aria-label="计入开支" data-i="'+i+'" data-k="on" '+(r.on?'checked':'')+'><input type="text" aria-label="项目名称" data-i="'+i+'" data-k="name" value="'+escapeHtml(r.name)+'"><input type="number" min="0" step="100" aria-label="每月金额" data-i="'+i+'" data-k="amount" value="'+Math.max(0,Number(r.amount)||0)+'"><button type="button" aria-label="删除项目" data-remove="'+i+'">×</button></div>').join('')+'<div class="costactions"><button id="addCost" type="button">＋ 增加项目</button><button id="restoreCost" type="button">载入全职方案项目</button></div>';
-  $('addCost').onclick=()=>{custom.push({name:'自定义项目',amount:0,on:true});renderCosts();update();};
-  $('restoreCost').onclick=()=>{custom=presets.full.map(([name,amount])=>({name,amount,on:true}));renderCosts();update();};
- }else{
-  $('costs').innerHTML='<table>'+presets[p].map(r=>'<tr><td>'+r[0]+'</td><td style="text-align:right">'+yuan(r[1])+'</td></tr>').join('')+'</table><small>如需修改，请选择自定义开支。</small>';
- }
- $('costs').insertAdjacentHTML('beforeend','<div class="costtotal" id="costTotal"></div>');
-}
-$('costs').addEventListener('input',ev=>{
- const el=ev.target,k=el.dataset.k,i=Number(el.dataset.i);
- if(!k||!custom[i])return;
- custom[i][k]=k==='on'?el.checked:k==='amount'?Math.max(0,Number(el.value)||0):el.value;
- update();
-});
-$('costs').addEventListener('click',ev=>{
- const v=ev.target.dataset.remove;
- if(v===undefined)return;
- custom.splice(Number(v),1);renderCosts();update();
-});
-function saveSettings(){
- try{localStorage.setItem('tianfu-model-v2',JSON.stringify({
-  fields:Object.fromEntries(['plan','sales','days','margin','dep','owner','capital','basis'].map(id=>[id,$(id).value])),
-  custom,scenarioValues
- }))}catch(e){}
-}
+const raw=[["16:45-17:00", 113, 48, 4], ["17:00-17:15", 74, 34, 5], ["17:15-17:30", 58, 28, 2], ["17:30-17:45", 195, 64, 0], ["17:45-18:00", 211, 53, 6], ["18:00-18:15", 254, 49, 2], ["18:15-18:30", 243, 62, 3], ["18:30-18:45", 311, 59, 2], ["18:45-19:00", 219, 72, 0], ["19:00-19:15", 125, 53, 4], ["19:15-19:30", 214, 39, 5], ["19:30-19:45", 138, 33, 2], ["19:45-20:00", 116, 41, 1], ["20:00-20:15", 95, 20, 1], ["20:15-20:30", 85, 32, 0], ["20:30-20:45", 106, 55, 3], ["20:45-21:00", 70, 43, 2], ["21:00-21:15", 62, 28, 4], ["21:15-21:30", 58, 16, 2], ["21:30-21:45", 35, 13, 0], ["21:45-22:00", 29, 11, 3], ["22:00-22:15", 48, 18, 1], ["22:15-22:30", 33, 22, 4], ["22:30-22:45", 56, 16, 0], ["22:45-23:00", 68, 17, 1]];
+const costs=[['保证金',20000],['项目2（待核实）',8000],['电子秤及收银机',6000],['设计费',3000],['项目5（待核实）',5000],['保险等（待核实）',1500],['装修费',80000],['货架及收银台等',40000],['冰柜等设备',30000],['商品',120000],['租赁相关合计（90000＋30000，性质待核）',120000],['物料（待核实）',3000],['宣传单',500],['监控',3690],['烟类相关（待核实）',30000]];
+const $=id=>document.getElementById(id), n=id=>Math.max(0,Number($(id).value)||0), fmt=x=>Math.round(x).toLocaleString('zh-CN');
+$('trafficChart').innerHTML=raw.map(r=>'<div class="barrow"><span>'+r[0].split('-')[0]+'</span><div class="track"><div class="fill" style="width:'+r[1]/311*100+'%"></div></div><b>'+r[1]+'</b></div>').join('');
+$('raw').innerHTML=raw.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+$('costRows').innerHTML=costs.map((r,i)=>'<tr><td>'+r[0]+'</td><td><input aria-label="'+r[0]+'" class="cost" type="number" min="0" value="'+r[1]+'"></td></tr>').join('');
+let capital=0;
 function update(){
- saveSettings();
- const d=num('days',1,31),m=num('margin',1,100)/100,f=totalCost(),dep=num('dep')*d,w=num('owner')*2,s=num('sales'),cap=num('capital');
- const c=s*d*m-f,p=c-dep,e=p-w;
- const threshold=x=>Math.ceil(x/(d*m));
- $('fixed').value=f;
- $('costTotal').textContent='计入月开支 '+yuan(f);
- $('sumCash').textContent=yuan(threshold(f));
- $('sumFull').textContent=yuan(threshold(f+dep+w));
- $('revenue').textContent=yuan(s*d);
- for(const [id,v] of [['cash',c],['profit',p],['economic',e]]){$(id).textContent=yuan(v);$(id).classList.toggle('negative',v<0);}
- $('target2').textContent=yuan(threshold(f+dep+20000));
- $('target3').textContent=yuan(threshold(f+dep+30000));
- $('payback').textContent=c-w>0&&cap>0?(cap/(c-w)).toFixed(1)+'个月':'暂无正向回收';
- $('profitSteps').innerHTML=[
- '月毛利 '+yuan(s*d*m)+'（月营业额 × 毛利率）',
- '减月现金开支 '+yuan(f)+' = '+yuan(c),
- '减折旧 '+yuan(dep)+' = '+yuan(p),
- '减两位合伙人报酬 '+yuan(w)+' = '+yuan(e)
-].map((t,i)=>'<div>'+(i+1)+'. '+t+'</div>').join('');
- $('paybackDetail').textContent='当前月现金结余 '+yuan(c)+'，扣除两位老板报酬后 '+yuan(c-w)+' 可用于回收资金。';
- $('orders').textContent=fmt(Math.ceil(s/18))+' 单/天';
- const limits=[['现金保本',f],['含折旧保本',f+dep],['含折旧及老板报酬保本',f+dep+w]];
- const rows=[...scenarioValues.map(v=>({v,label:''})),...limits.map(([label,cost])=>({v:cost/(d*m),label}))].sort((a,b)=>a.v-b.v);
- const cell=n=>'<td class="'+(n<-.001?'negative':'positive')+'">'+yuan(Math.abs(n)<.001?0:n)+'</td>';
- $('scenarios').innerHTML=rows.map(({v,label})=>{
-  const a=v*d*m-f,b=a-dep,z=b-w;
-  return '<tr class="'+(label?'breakeven':'')+'"><td>'+yuan(v)+'</td><td>'+yuan(v*d)+'</td>'+cell(a)+cell(b)+cell(z)+'<td>'+(label|| (z<0?'含报酬亏损':'含报酬盈利'))+'</td></tr>';
- }).join('');
- $('finalModel').innerHTML='<strong>当前模型</strong>　按月营业'+d+'天、毛利率'+(m*100).toFixed(1)+'%、月开支'+yuan(f)+'，现金保本日销约<strong>'+yuan(threshold(f))+'</strong>，含折旧及两位老板报酬约<strong>'+yuan(threshold(f+dep+w))+'</strong>。扣折旧、未扣老板报酬时，月利润2万～3万所需日销约'+yuan(threshold(f+dep+20000))+'～'+yuan(threshold(f+dep+30000))+'。';
- draw(d,m,f,dep,w);
- renderBars(d,m,f,dep,w);
+let gross=[...document.querySelectorAll('.cost')].reduce((s,e)=>s+Math.max(0,+e.value||0),0);
+let net=Math.max(0,gross-n('discount'));capital=net+n('reserve');
+$('costResult').textContent='原价 '+fmt(gross)+' 元 · 优惠后 '+fmt(net)+' 元';
+$('share').textContent='含周转金 '+fmt(capital)+' 元。若两人各出一半，每人 '+fmt(capital/2)+' 元。';
+let d=Math.max(1,n('days')), m=n('margin')/100, fixed=n('rent')+n('staff')+n('other'), pay=n('owners')*n('pay'), dep=n('dep'), sales=n('sales')*d, cash=sales*m-fixed, available=cash-pay, profit=available-dep;
+let metric=(t,v)=>'<div class="card"><div class="muted">'+t+'</div><div class="metric">'+v+'</div></div>';
+$('results').innerHTML=metric('月销售额',fmt(sales)+'元')+metric('月经营现金结余',fmt(cash)+'元')+metric('扣折旧及合伙人报酬后',fmt(profit)+'元')+metric('静态回本',available>0? (capital/available).toFixed(1)+'个月':'暂不能回本');
+let be=v=>m>0?fmt(v/m/d)+'元/天，月销 '+fmt(v/m)+'元':'无法达到';
+$('targets').innerHTML='<b>现金保本</b> '+be(fixed)+'<br><b>含折旧及报酬保本</b> '+be(fixed+dep+pay)+'<br><b>每月另赚2万元</b> '+be(fixed+dep+pay+20000)+'<br><b>每月另赚3万元</b> '+be(fixed+dep+pay+30000);
+let vals=[3000,4000,5000,6000,8000,10000,12000].map(s=>[s,s*d*m-fixed-pay-dep]);let max=Math.max(1,...vals.map(x=>Math.abs(x[1])));
+$('scenarios').innerHTML=vals.map(([s,p])=>'<div class="barrow"><span>'+fmt(s)+'/天</span><div class="track"><div class="fill" style="width:'+Math.abs(p)/max*100+'%;background:'+(p<0?'#bd5548':'#318466')+'"></div></div><b class="'+(p<0?'neg':'pos')+'">'+(p>0?'+':'')+fmt(p)+'</b></div><div class="muted">月销 '+fmt(s*d)+'元</div>').join('');
+let orders=n('people')*Math.min(100,n('conversion'))/100;
+$('trafficResult').textContent='约 '+fmt(orders)+' 单 · '+fmt(orders*n('ticket'))+' 元 / 观察时段';
 }
-function renderBars(d,m,f,dep,w){
- const basis=$('basis').value,off=basis==='cash'?f:basis==='profit'?f+dep:f+dep+w;
- const limits=[['现金保本',f],['含折旧保本',f+dep],['含折旧及报酬保本',f+dep+w]];
- $('breakCards').innerHTML=limits.map(([name,c])=>{let day=c/(d*m);return '<div class="breakcard">'+name+'<b>'+yuan(day)+'/天</b>月销 '+yuan(day*d)+'</div>'}).join('');
- const rows=[...scenarioValues].sort((a,b)=>a-b).map(v=>({v,n:v*d*m-off}));
- const neg=Math.max(1,...rows.map(r=>-r.n)),pos=Math.max(1,...rows.map(r=>r.n)),zero=100*neg/(neg+pos);
- $('bars').innerHTML='<div class="barcap"><span>亏损 ←</span><span>0 为盈亏分界</span><span>→ 盈利</span></div>'+rows.map(({v,n})=>{let width=100*Math.abs(n)/(neg+pos),left=n<0?zero-width:zero;return '<div class="barrow"><div><strong>日销 '+fmt(v)+'</strong><small>月销 '+yuan(v*d)+'</small></div><div class="bartrack"><i class="zero" style="left:'+zero+'%"></i><i class="fill" style="left:'+left+'%;width:'+width+'%;background:'+(n<0?'#bd6358':'#26815b')+'"></i></div><div class="barvalue '+(n<0?'negative':'positive')+'">'+(n>0?'+':'')+yuan(n)+'</div></div>'}).join('');
-}
-$('basis').addEventListener('change',update);
-function draw(d,m,f,dep,w){
- const W=680,H=260,L=68,R=22,T=18,B=39, maxX=12000;
- const minY=Math.min(-1000,-f-dep-w),maxY=Math.max(10000,maxX*d*m-f-dep);
- const X=x=>L+x/maxX*(W-L-R),Y=y=>T+(maxY-y)/(maxY-minY)*(H-T-B);
- let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="日营业额与月利润关系图">';
- for(let i=0;i<=4;i++){let v=minY+(maxY-minY)*i/4,y=Y(v);svg+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#dce4dd"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#64746b">'+(v/10000).toFixed(1)+'万</text>'}
- svg+='<line x1="'+L+'" y1="'+Y(0)+'" x2="'+(W-R)+'" y2="'+Y(0)+'" stroke="#82988a" stroke-dasharray="4 4"/>';
- for(const [off,col] of [[f+dep,'#176747'],[f+dep+w,'#bd8126']]){svg+='<line x1="'+X(0)+'" y1="'+Y(-off)+'" x2="'+X(maxX)+'" y2="'+Y(maxX*d*m-off)+'" stroke="'+col+'" stroke-width="3" stroke-linecap="round"/>'}
- for(let x=0;x<=maxX;x+=3000)svg+='<text x="'+X(x)+'" y="'+(H-15)+'" text-anchor="middle" font-size="12" fill="#64746b">'+fmt(x)+'</text>';
- $('chart').innerHTML=svg+'</svg><small>横轴为日营业额（元），纵轴为月利润（元）。</small>';
-}
-function progress(){let n=document.querySelectorAll('#checklist input:checked').length;$('progress').textContent=n+' / '+checks.length;$('bar').style.width=n/checks.length*100+'%';try{localStorage.setItem('tianfu-checks',JSON.stringify([...document.querySelectorAll('#checklist input')].map(e=>e.checked)))}catch(e){}}
-let saved=[];try{saved=JSON.parse(localStorage.getItem('tianfu-checks')||'[]')}catch(e){}
-$('checklist').innerHTML=checks.map((r,i)=>'<label class="check"><input type="checkbox" '+(saved[i]?'checked':'')+'><span><strong>'+r[0]+'</strong><small>'+r[1]+' · 核实对象 '+r[2]+'</small></span></label>').join('');
-$('checklist').addEventListener('change',progress);
-$('clear').onclick=()=>{document.querySelectorAll('#checklist input').forEach(e=>e.checked=false);progress()};
-$('plan').onchange=()=>{renderCosts();update()};
-for(const id of ['sales','days','margin','dep','owner','capital'])$(id).addEventListener('input',update);
-$('reset').onclick=()=>{for(const [id,v] of Object.entries({plan:'full',sales:6000,days:30,margin:18,dep:200,owner:4000,capital:430000}))$(id).value=v;custom=presets.full.map(([name,amount])=>({name,amount,on:true}));scenarioValues=[3000,4000,5000,6000,7000,8000,9000,10000,12000];renderScenarioEditor();renderCosts();update()};
-try{
- const state=JSON.parse(localStorage.getItem('tianfu-model-v2')||'null');
- if(state){
-  for(const id of ['plan','sales','days','margin','dep','owner','capital','basis'])if(state.fields && state.fields[id]!=null)$(id).value=state.fields[id];
-  if(Array.isArray(state.custom))custom=state.custom.filter(r=>r && typeof r.name==='string' && r.name!=='替班预留');
-  if(Array.isArray(state.scenarioValues))scenarioValues=state.scenarioValues.filter(v=>Number.isFinite(v)&&v>=0);
- }
-}catch(e){}
-renderCosts();renderScenarioEditor();update();progress();
-</script>
-</body></html>
-
+document.addEventListener('input',update);
+const tasks=['取得品牌分项报价及优惠有效期','确认租约、押金、转让费及租金周期','向主管部门核实烟草零售许可','核对零食供货价、返利与损耗','补测两个工作日和一个周末客流','核实进店率、成交率和客单价','核实竞争店价格及营业情况','核实人工排班、社保和水电','确认合伙出资、工资及分红','核实地铁规划及施工影响'];
+$('checksList').innerHTML=tasks.map(t=>'<p><label><input style="width:auto" type="checkbox"> '+t+'</label></p>').join('');
+function progress(){$('progress').textContent='已核实 '+document.querySelectorAll('#checksList input:checked').length+' / '+tasks.length}
+$('checksList').addEventListener('change',progress);progress();update();
+</script></html>
