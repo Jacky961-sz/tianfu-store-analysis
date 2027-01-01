@@ -1,44 +1,79 @@
 (function(){
 const bt=location.pathname.includes('bantian'), $=id=>document.getElementById(id);
-const key='tianfu-editor-v1-'+(bt?'bantian':'hongji');
+const key='tianfu-editor-v5-'+(bt?'bantian':'hongji');
 const defaults=bt?[['保证金',20000],['项目2（待核实）',8000],['电子秤及收银机',6000],['设计费',3000],['项目5（待核实）',5000],['保险等（待核实）',1500],['装修费',80000],['货架及收银台等',40000],['冰柜等设备',30000],['商品',120000],['租赁相关（性质待核）',120000],['物料（待核实）',3000],['宣传单',500],['监控',3690],['烟类相关（待核实）',30000]]:[['开店报价',320000],['转让费',50000],['押金、首租及备用资金估算',60000]];
-let state={costs:defaults,discount:bt?63000:0,reserve:bt?30000:0,hidden:[],extra:[]};
-try{let saved=JSON.parse(localStorage.getItem(key));if(saved)state={...state,...saved}}catch(e){}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}}
-const s=document.createElement('style');s.textContent=`
-.editCosts input,.editTools input,.editTools textarea{font:inherit;border:1px solid #b8cbbd;border-radius:7px;padding:8px;min-width:0;width:100%}
-.editCosts table{width:100%;border-collapse:collapse}.editCosts td,.editCosts th{padding:6px;text-align:left;border-bottom:1px solid #dae4dc}.editCosts td:first-child{width:53%}.editCosts button,.editTools button,.moduleRemove{cursor:pointer;border:1px solid #b8cbbd;background:white;border-radius:7px;padding:7px 12px;color:#17664e;font:inherit}
-.editTools{padding:14px;border:1px solid #cdded1;border-radius:12px;margin:14px 0;background:#f5f8f5}.editTools label{display:block;margin:7px 0}.moduleRemove{font-size:12px;margin-left:8px}.editCosts .tot{font-weight:700;color:#17664e}.editCosts .scroll{overflow:auto}
-`;document.head.append(s);
-let target=$('costNew');if(!target)return;
-let old=$('cost');if(old)old.style.display='none';
-let editor=document.createElement('div');editor.className='editCosts';editor.innerHTML='<h3>启动资金明细</h3><p>项目名称与金额均可修改，支持增加或删除。</p><div class="scroll"><table><thead><tr><th>项目</th><th>金额（元）</th><th>操作</th></tr></thead><tbody id="editCostRows"></tbody></table></div><button id="newCost" type="button">＋ 增加成本项目</button><div class="grid" style="margin-top:12px"><label>优惠金额（元）<input id="editDiscount" type="number" min="0"></label><label>额外周转金（元）<input id="editReserve" type="number" min="0"></label></div><p id="editTotal" class="tot"></p><p>周转金用于资金预算，报价中已包含的项目请勿重复计入。</p>';
-target.append(editor);
-const fmt=v=>Math.round(v).toLocaleString('zh-CN');
-function render(){ $('editCostRows').replaceChildren();state.costs.forEach((r,i)=>{
-let tr=document.createElement('tr');let name=document.createElement('input');name.value=r[0];name.setAttribute('aria-label','项目名称');let amt=document.createElement('input');amt.type='number';amt.min='0';amt.value=r[1];amt.setAttribute('aria-label','项目金额');let del=document.createElement('button');del.textContent='删除';del.type='button';
-for(let el of [name,amt,del]){let td=document.createElement('td');td.append(el);tr.append(td)}
-name.oninput=()=>{state.costs[i][0]=name.value;save()};amt.oninput=()=>{state.costs[i][1]=Math.max(0,+amt.value||0);total();save()};del.onclick=()=>{state.costs.splice(i,1);render();total();save()};$('editCostRows').append(tr);
-})}
-function total(){let gross=state.costs.reduce((a,r)=>a+Math.max(0,+r[1]||0),0),net=Math.max(0,gross-state.discount),capital=net+state.reserve;
-$('editTotal').textContent='报价合计 '+fmt(gross)+' 元 · 优惠后 '+fmt(net)+' 元 · 含周转金 '+fmt(capital)+' 元';
-let field=$('cnCapital');if(field){field.value=capital;field.dispatchEvent(new Event('input',{bubbles:true}))}}
-$('editDiscount').value=state.discount;$('editReserve').value=state.reserve;
-$('editDiscount').oninput=()=>{state.discount=Math.max(0,+$('editDiscount').value||0);total();save()};
-$('editReserve').oninput=()=>{state.reserve=Math.max(0,+$('editReserve').value||0);total();save()};
-$('newCost').onclick=()=>{state.costs.push(['新增项目',0]);render();total();save()};
-render();total();
-const ids=['placeNew','traffic','costNew','modelNew','riskNew','endNew'];
-const titles=['地点分析','流量分析','启动成本','盈利与回本模拟','竞对与风险','经营总结'];
-const panel=document.createElement('details');panel.className='editTools';panel.innerHTML='<summary>管理报告模块</summary><p>可隐藏和恢复模块，也可添加自己的内容。</p><div id="moduleControls"></div><label>新增模块标题<input id="extraTitle" placeholder="输入标题"></label><label>模块内容<textarea id="extraText" rows="4"></textarea></label><button id="extraAdd" type="button">＋ 添加模块</button>';
-document.querySelector('.reportNav').after(panel);
-let extras=document.createElement('div');$('endNew').after(extras);
-function modules(){
-ids.forEach(id=>{let el=$(id);if(el)el.style.display=state.hidden.includes(id)?'none':''});
-$('moduleControls').replaceChildren();ids.forEach((id,i)=>{let label=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=!state.hidden.includes(id);c.onchange=()=>{state.hidden=c.checked?state.hidden.filter(x=>x!==id):[...state.hidden,id];modules();save()};label.append(c,' '+titles[i]);$('moduleControls').append(label)});
-extras.replaceChildren();state.extra.forEach((e,i)=>{let sec=document.createElement('section'),h=document.createElement('input'),body=document.createElement('textarea'),del=document.createElement('button');sec.className='editTools';h.value=e.title;body.value=e.body;body.rows=4;body.style.width='100%';h.oninput=()=>{e.title=h.value;save()};body.oninput=()=>{e.body=body.value;save()};del.textContent='删除模块';del.onclick=()=>{state.extra.splice(i,1);modules();save()};sec.append(h,body,del);extras.append(sec)});
-}
-ids.forEach(id=>{let el=$(id);if(!el)return;let b=document.createElement('button');b.className='moduleRemove';b.textContent='隐藏模块';b.onclick=()=>{state.hidden.push(id);modules();save()};let h=el.querySelector('h2');if(h)h.append(b)});
-$('extraAdd').onclick=()=>{let title=$('extraTitle').value.trim();if(!title)return;state.extra.push({title,body:$('extraText').value});$('extraTitle').value='';$('extraText').value='';modules();save()};
-modules();
+let state={costs:defaults,discount:bt?63000:0,reserve:bt?30000:0,deleted:[],extra:[],risks:{},competitors:null,notes:{}};
+try{let old=JSON.parse(localStorage.getItem('tianfu-editor-v1-'+(bt?'bantian':'hongji'))||'null');if(old){state.costs=old.costs||defaults;state.discount=old.discount||0;state.reserve=old.reserve||0;state.extra=old.extra||[]}
+Object.assign(state,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}};
+const fmt=n=>Math.round(n).toLocaleString('zh-CN');
+const el=(tag,txt)=>{let x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
+const btn=(txt,fn)=>{let b=el('button',txt);b.type='button';b.onclick=fn;return b};
+const css=el('style');css.textContent=`
+.moduleHead{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.moduleHead::-webkit-details-marker{display:none}
+.moduleHead:before{content:'▾';color:#47755d}.moduleDetails:not([open])>.moduleHead:before{content:'▸'}
+.moduleHead h2{flex:1;margin:0}.moduleDetails{width:100%}.xbtn{border:1px solid #bfd1c4;border-radius:8px;background:white;color:#436450;cursor:pointer;padding:4px 10px;font-size:19px}
+.shareAmount{display:block;color:#17694d;font-size:12px;margin-top:4px}.partnerItem{border-bottom:1px solid #dce7df}
+.v5box{border:1px solid #ccdcd1;background:#f6f9f6;padding:14px;border-radius:12px;margin:14px 0}
+.v5box input,.v5box textarea,.v5extra input,.v5extra textarea{font:inherit;border:1px solid #b8cbbd;border-radius:7px;padding:8px;width:100%;box-sizing:border-box}
+.v5box button,.v5extra button,.v5action{cursor:pointer;border:1px solid #b8cbbd;border-radius:7px;padding:6px 12px;background:white;color:#17664e;font:inherit}
+.editCosts .xbtn{font-size:19px;padding:4px 10px}.v5risk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #dce7df}.v5risk span{flex:1}.v5risk.done span{text-decoration:line-through;color:#718477}
+.v5media{display:flex;flex-wrap:wrap;gap:12px}.v5media figure{margin:8px 0;max-width:300px}.v5media img,.v5media video{width:100%;max-height:220px;object-fit:contain;border-radius:8px}.v5links a{display:inline-block;margin:5px 12px 5px 0}
+.v5extra{margin:12px 0}.v5box label{display:block;margin:8px 0}.v5notice{background:#e7f1e9;border-radius:9px;padding:12px;color:#24553c}
+@media(max-width:600px){.partnerItem .partnerRow{grid-template-columns:1fr 1fr!important}.partnerItem .partnerRow button{justify-self:end}}
+`;document.head.append(css);
+// Cost editor
+let target=$('costNew'),oldCost=$('cost');if(oldCost)oldCost.style.display='none';
+Array.from(target.children).filter(x=>x.tagName==='P').forEach(x=>x.remove());
+let box=el('div');box.className='editCosts v5box';box.innerHTML='<h3>启动资金明细</h3><p class="v5notice" id="costHeadline"></p><div style="overflow:auto"><table style="width:100%"><thead><tr><th>项目</th><th>金额（元）</th><th></th></tr></thead><tbody id="costRows5"></tbody></table></div><button id="addCost5">＋ 增加项目</button><div class="grid"><label>优惠金额（元）<input id="discount5" type="number" min="0"></label><label>额外周转金（元）<input id="reserve5" type="number" min="0"></label></div><p id="total5"></p>';
+target.append(box);
+function total(){let gross=state.costs.reduce((a,r)=>a+Math.max(0,+r[1]||0),0),net=Math.max(0,gross-state.discount),cap=net+state.reserve;
+$('costHeadline').textContent='报价合计 '+fmt(gross)+' 元，优惠后 '+fmt(net)+' 元，含额外周转金 '+fmt(cap)+' 元。';
+$('total5').textContent='启动资金合计 '+fmt(cap)+' 元。周转金不重复计入月开支。';
+let f=$('cnCapital');if(f&&+f.value!==cap){f.value=cap;f.dispatchEvent(new Event('input',{bubbles:true}))}}
+function costs(){let body=$('costRows5');body.replaceChildren();state.costs.forEach((r,i)=>{let tr=el('tr'),n=el('input'),v=el('input');n.value=r[0];n.setAttribute('aria-label','项目名称');v.type='number';v.min='0';v.value=r[1];v.setAttribute('aria-label','项目金额');n.oninput=()=>{r[0]=n.value;save()};v.oninput=()=>{r[1]=Math.max(0,+v.value||0);total();save()};
+let d=btn('×',()=>{state.costs.splice(i,1);costs();total();save()});d.className='xbtn';[n,v,d].forEach(x=>{let td=el('td');td.append(x);tr.append(td)});body.append(tr)})}
+$('discount5').value=state.discount;$('reserve5').value=state.reserve;
+[['discount5','discount'],['reserve5','reserve']].forEach(([id,k])=>$(id).oninput=()=>{state[k]=Math.max(0,+$(id).value||0);total();save()});
+$('addCost5').onclick=()=>{state.costs.push(['新增项目',0]);costs();total();save()};costs();total();
+// Location evidence and local media
+let place=$('placeNew'), info=el('div');info.className='v5box';
+info.innerHTML=bt?'<h3>周边与轨道核实</h3><p>地图可见合和一巷周边住宅楼、优家公寓、星云雅居及餐饮零售。零食有鸣、美宜佳、中业爱民便利店为地图或示意图标注，实际营业及距离需现场核实。街道级产业园不能直接算作门前客流。</p><p>政府资料确认坂田已有地铁 5、10 号线，另有多条线路规划建设。路人所述 1–3 年通车尚未核实到此铺位对应站点及开通日期，基础测算不计未来地铁增量。</p><div class="v5links"><a href="https://www.lg.gov.cn/xxgk/ztzl/btgjhjq/index.html" target="_blank" rel="noopener">坂田轨道及产业资料</a><a href="https://www.sz.gov.cn/szzt2010/wgkzl/glgk/jgxxgk/gtzy/content/post_12972772.html" target="_blank" rel="noopener">27号线工程公示</a></div>':'<h3>周边核实</h3><p>鸿基路同侧批发城入口和沿街商铺可能带来客流，对面住宅需经过路口，不能视为必经。记录实际出入口及竞争店营业情况。</p>';
+let links=el('div');links.className='v5links';let address=bt?'深圳 坂田 合和一巷 润心仁爱大药房':'深圳 龙岗 鸿基路6号 富业商品批发城';
+['住宅区','写字楼','产业园','商场'].forEach(k=>{let a=el('a','地图查找'+k);a.href='https://uri.amap.com/search?keyword='+encodeURIComponent(address+' '+k)+'&city=深圳&view=map';a.target='_blank';a.rel='noopener';links.append(a)});info.append(links);
+let notes=el('textarea');notes.rows=3;notes.placeholder='记录附近楼栋、出入口、步行路线与核实结果';notes.value=state.notes.place||'';notes.oninput=()=>{state.notes.place=notes.value;save()};info.append(notes);
+let media=el('div');media.className='v5media';let file=el('input');file.type='file';file.accept='image/*,video/*';file.multiple=true;
+info.append(el('h3','位置图片与视频'),file,el('p','附件保存在当前浏览器，刷新后可继续查看，其他访问者不会看到。'),media);place.append(info);
+let db;try{let req=indexedDB.open('tianfu-location-media',1);req.onupgradeneeded=()=>req.result.createObjectStore('files',{keyPath:'id'});req.onsuccess=()=>{db=req.result;loadMedia()};req.onerror=()=>{file.disabled=true}}catch(e){file.disabled=true}
+const prefix=bt?'bantian-':'hongji-';
+function writeMedia(method,value){return new Promise((resolve,reject)=>{if(!db)return reject();let tx=db.transaction('files','readwrite');tx.objectStore('files')[method](value);tx.oncomplete=resolve;tx.onerror=reject})}
+function loadMedia(){if(!db)return;let req=db.transaction('files').objectStore('files').getAll();req.onsuccess=()=>{media.querySelectorAll('img,video').forEach(n=>URL.revokeObjectURL(n.src));media.replaceChildren();req.result.filter(r=>r.id.startsWith(prefix)).forEach(r=>{let fig=el('figure'),m=el(r.type.startsWith('video/')?'video':'img');m.src=URL.createObjectURL(r.blob);if(m.tagName==='VIDEO')m.controls=true;let caption=el('input');caption.value=r.caption;caption.onchange=()=>{r.caption=caption.value;writeMedia('put',r).catch(()=>{})};fig.append(m,caption,btn('× 删除附件',()=>writeMedia('delete',r.id).then(loadMedia)));media.append(fig)})}}
+file.onchange=async()=>{try{for(let f of file.files){await writeMedia('put',{id:prefix+Date.now()+'-'+Math.random(),type:f.type,blob:f,caption:f.name})}loadMedia()}catch(e){alert('附件保存失败，请检查浏览器存储空间。')}file.value=''};
+// Separate competitor records and risk checklist
+let risk=$('riskNew');Array.from(risk.children).filter(x=>x.tagName!=='H2').forEach(x=>x.remove());
+let cb=el('div');cb.className='v5box';cb.append(el('h3','竞对情况'));
+if(!state.competitors)state.competitors=(bt?['零食有鸣','美宜佳','兜点零食','中业爱民便利店']:['零食很忙','美宜佳']).map(name=>({name,price:'',goods:'',ops:''}));
+let cards=el('div');cb.append(cards);function renderComp(){cards.replaceChildren();state.competitors.forEach((c,i)=>{let card=el('div');card.className='v5box';[['name','店名'],['price','产品定价'],['goods','货物种类'],['ops','经营情况']].forEach(([k,t])=>{let l=el('label',t),v=el('input');v.value=c[k]||'';v.oninput=()=>{c[k]=v.value;save()};l.append(v);card.append(l)});card.append(btn('× 删除竞对',()=>{state.competitors.splice(i,1);renderComp();save()}));cards.append(card)})}
+cb.append(btn('＋ 增加竞对',()=>{state.competitors.push({name:'新竞对',price:'',goods:'',ops:''});renderComp();save()}));renderComp();risk.append(cb);
+let rb=el('div');rb.className='v5box';rb.append(el('h3','风险建议'));
+let risks=['核实租期、递增租金及退租条款','核实烟草零售许可及经营主体','按品类核实采购价、售价和损耗','验证普通工作日与周末有效客流','检查低价竞对和促销压力','核实加盟费、供货限制及返利条件','评估库存周转、临期与压货','核实水电、冷柜能耗及设备维修','核实排班、用工成本与休息安排','核实押金退还、优惠兑现及现金储备'];
+risks.forEach((r,i)=>{let row=el('div');row.className='v5risk'+(state.risks[i]?' done':'');let c=el('input');c.type='checkbox';c.checked=!!state.risks[i];c.style.width='auto';c.onchange=()=>{state.risks[i]=c.checked;row.classList.toggle('done',c.checked);save()};row.append(c,el('span',r));rb.append(row)});risk.append(rb);
+let end=$('endNew'), conclusion=el('div');conclusion.className='v5box';conclusion.append(el('h3','一、综合经营判断'),el('p',bt?'位置靠近住宅与零售街，但竞争密集。先核实门前有效客流、租金和真实毛利；地铁增量暂不计入。':'转角与入口有展示优势，批发城日间冷清及同侧竞争增加不确定性。先验证日常客流和销售转化。'));
+let legacy=Array.from(document.querySelectorAll('main > section')).find(s=>s.querySelector('h2')?.textContent.includes('经营判断')&&s!==end);
+if(legacy){legacy.querySelector('h2')?.remove();conclusion.append(...Array.from(legacy.childNodes));legacy.remove()}
+let live=el('p');conclusion.append(live);
+function summaryNumbers(){let sales=+$('cnSales')?.value||0,days=+$('cnDays')?.value||0,margin=+$('cnMargin')?.value||0;let result=$('cnResults')?.textContent||'';live.textContent='当前假设日销 '+fmt(sales)+' 元，月销 '+fmt(sales*days)+' 元，扣损耗后毛利率 '+margin+'%。请结合上方模拟结果判断。'}
+document.addEventListener('input',summaryNumbers);summaryNumbers();
+let check=el('div');check.className='v5box';check.append(el('h3','二、付款前注意与核查'));let list=el('textarea');list.rows=6;list.value=state.notes.checks||'核对租赁合同和押金退还条件\n核对加盟合同、优惠明细及设备归属\n核实烟草许可及食品经营相关要求\n复测平日与周末客流、核实供应价与毛利\n确认转让费、库存及周转金无重复';list.oninput=()=>{state.notes.checks=list.value;save()};check.append(list);end.append(conclusion,check);
+let oldChecks=$('checks');if(oldChecks){oldChecks.querySelector('h2')?.remove();check.append(oldChecks)}
+// Collapsible, directly removable modules
+let ids=['placeNew','traffic','costNew','modelNew','riskNew','endNew'], titles=['地点分析','流量分析','启动成本','盈利与回本模拟','竞对与风险','经营总结'], nodes={};
+let nav=document.querySelector('.reportNav');
+function navRefresh(){nav.replaceChildren();ids.forEach((id,i)=>{if(!nodes[id]||!nodes[id].isConnected)return;let a=el('a',(i+1)+' '+titles[i]);a.href='#'+id;a.onclick=()=>{let d=nodes[id].querySelector('details');if(d)d.open=true};nav.append(a)})}
+function mount(id,title,num){let s=$(id);if(!s)return;nodes[id]=s;let h=s.querySelector('h2');if(h)h.remove();let d=el('details');d.className='moduleDetails';d.open=true;let head=el('summary');head.className='moduleHead';head.append(el('h2',num+' '+title));let del=btn('×',e=>{e.preventDefault();e.stopPropagation();state.deleted.push(id);s.remove();navRefresh();save()});del.className='xbtn';del.title='删除模块';head.append(del);let content=Array.from(s.childNodes);d.append(head,...content);s.append(d);if(state.deleted.includes(id))s.remove()}
+ids.forEach((id,i)=>mount(id,titles[i],String(i+1).padStart(2,'0')));navRefresh();
+let extra=el('div');extra.className='v5extra';$('endNew')?.after(extra);if(!extra.isConnected)document.querySelector('main').append(extra);
+function extras(){extra.replaceChildren();state.extra.forEach((r,i)=>{let d=el('details');d.className='v5box';d.open=true;let h=el('summary',r.title),name=el('input'),body=el('textarea');name.value=r.title;body.value=r.body;name.oninput=()=>{r.title=name.value;h.textContent=name.value;save()};body.oninput=()=>{r.body=body.value;save()};d.append(h,name,body,btn('× 删除模块',()=>{state.extra.splice(i,1);extras();save()}));extra.append(d)})}
+extras();let add=btn('＋ 添加模块',()=>{state.extra.push({title:'自定义模块',body:''});extras();save()});add.className='v5action';extra.after(add);
+if(state.deleted.length){let restore=btn('恢复已删除的默认模块',()=>{state.deleted=[];save();location.reload()});restore.className='v5action';add.after(restore)}
 })();
