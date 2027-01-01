@@ -51,27 +51,42 @@ risk.after(end);let checks=document.querySelector('#checks');if(checks)end.appen
 const $=id=>document.getElementById(id), num=id=>Math.max(0,+$(id).value||0), fmt=v=>Math.round(v).toLocaleString('zh-CN');
 const partners=[{name:'合伙人甲',share:50,active:true,wage:4000},{name:'合伙人乙',share:50,active:true,wage:4000}];
 const cases=[3000,4000,5000,6000,8000,10000,12000];
+const modelKey='tianfu-model-v5-'+(bt?'bantian':'hongji');
+const fields=['cnSales','cnDays','cnMargin','cnRent','cnStaff','cnOther','cnDep'];
+try{let saved=JSON.parse(localStorage.getItem(modelKey)||'null');if(saved){fields.forEach(id=>{if(saved.fields&&saved.fields[id]!==undefined)$(id).value=saved.fields[id]});if(Array.isArray(saved.partners)&&saved.partners.length){partners.splice(0,partners.length,...saved.partners)}if(Array.isArray(saved.cases))cases.splice(0,cases.length,...saved.cases)}}catch(e){}
+function saveModel(){try{localStorage.setItem(modelKey,JSON.stringify({fields:Object.fromEntries(fields.map(id=>[id,$(id).value])),partners,cases}))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderPartners(){
-$('partnersNew').innerHTML=partners.map((p,i)=>'<div class="partnerRow"><input aria-label="姓名" data-i="'+i+'" data-k="name" value="'+p.name.replace(/["<>]/g,'')+'"><input aria-label="出资比例" type="number" min="0" max="100" data-i="'+i+'" data-k="share" value="'+p.share+'"><label><input style="width:auto" type="checkbox" data-i="'+i+'" data-k="active" '+(p.active?'checked':'')+'> 参与</label><input aria-label="月工资" type="number" min="0" data-i="'+i+'" data-k="wage" value="'+p.wage+'" '+(p.active?'':'disabled')+'><button data-remove="'+i+'">×</button></div>').join('');
+ $('partnersNew').innerHTML=partners.map((p,i)=>'<div class="partnerItem"><div class="partnerRow" style="grid-template-columns:minmax(90px,1fr) minmax(100px,1fr) 85px 95px 34px"><input aria-label="姓名" data-i="'+i+'" data-k="name" value="'+esc(p.name)+'"><div><input aria-label="出资比例" type="number" min="0" max="100" data-i="'+i+'" data-k="share" value="'+p.share+'"><small class="shareAmount" id="shareAmt'+i+'"></small></div><label><input style="width:auto" type="checkbox" data-i="'+i+'" data-k="active" '+(p.active?'checked':'')+'> 参与</label><span>'+(p.active?'<input aria-label="月工资" type="number" min="0" data-i="'+i+'" data-k="wage" value="'+p.wage+'">':'—')+'</span><button data-remove="'+i+'" type="button">×</button></div></div>').join('');
 }
 function renderCases(){
-$('cnCases').innerHTML=cases.map((s,i)=>'<div class="partnerRow" style="grid-template-columns:100px 1fr 110px"><input aria-label="日销" type="number" min="0" data-case="'+i+'" value="'+s+'"><div class="bar"><i id="bar'+i+'"></i></div><b id="case'+i+'"></b></div>').join('');
+ $('cnCases').innerHTML=cases.map((s,i)=>'<div class="partnerRow" style="grid-template-columns:100px 1fr 125px 34px"><input aria-label="日销" type="number" min="0" data-case="'+i+'" value="'+s+'"><div class="bar"><i id="bar'+i+'"></i></div><b id="case'+i+'"></b><button data-case-remove="'+i+'" type="button">×</button></div>').join('');
 }
 function update(){
-let days=Math.max(1,num('cnDays')),margin=Math.min(100,num('cnMargin'))/100,sales=num('cnSales')*days,fixed=num('cnRent')+num('cnStaff')+num('cnOther'),dep=num('cnDep'),wages=partners.reduce((a,p)=>a+(p.active?Math.max(0,+p.wage||0):0),0),cash=sales*margin-fixed-wages,profit=cash-dep,share=partners.reduce((a,p)=>a+Math.max(0,+p.share||0),0),valid=Math.abs(share-100)<0.001;
-$('shareWarning').textContent='出资比例合计 '+share.toFixed(2)+'%'+(valid?'':'，请调整为100%后查看分成。');
-$('shareWarning').className=valid?'':'bad';
-let metric=(a,b)=>'<div class="card"><div>'+a+'</div><div class="metric">'+b+'</div></div>';
-$('cnResults').innerHTML=metric('月销售额',fmt(sales)+'元')+metric('合伙人工资合计',fmt(wages)+'元')+metric('扣工资后现金结余',fmt(cash)+'元')+metric('扣工资及折旧后利润',fmt(profit)+'元')+metric('静态回本',cash>0?(num('cnCapital')/cash).toFixed(1)+'个月':'暂不能回本');
-$('cnSplit').innerHTML='<h3>每月合伙人收入</h3><p>可分配利润按扣工资和折旧后的正利润计算，默认全部分配。亏损按出资比例列示承担额，实际分配以协议为准。</p><div style="overflow:auto"><table><tr><th>合伙人</th><th>工资</th><th>利润分成</th><th>工资＋分成</th><th>亏损份额</th></tr>'+partners.map(p=>{let w=p.active?Math.max(0,+p.wage||0):0,part=valid?Math.max(0,profit)*Math.max(0,+p.share||0)/100:0,loss=valid?Math.max(0,-profit)*Math.max(0,+p.share||0)/100:0;return '<tr><td>'+String(p.name).replace(/[&<>"]/g,'')+'</td><td>'+fmt(w)+'</td><td>'+(valid?fmt(part):'待确认')+'</td><td>'+(valid?fmt(w+part):'待确认')+'</td><td>'+(valid?fmt(loss):'待确认')+'</td></tr>'}).join('')+'</table></div>';
-let be=v=>margin>0?fmt(v/margin/days)+'元/天，月销 '+fmt(v/margin)+'元':'无法达到';
-$('cnTargets').innerHTML='<b>现金保本（含工资）</b> '+be(fixed+wages)+'<br><b>含折旧保本</b> '+be(fixed+wages+dep)+'<br><b>全店月利润2万</b> '+be(fixed+wages+dep+20000)+'<br><b>全店月利润3万</b> '+be(fixed+wages+dep+30000);
-let profits=cases.map(s=>Math.max(0,+s||0)*days*margin-fixed-wages-dep),max=Math.max(1,...profits.map(Math.abs));
-profits.forEach((p,i)=>{$('case'+i).textContent=fmt(p)+'元';$('case'+i).className=p<0?'bad':'';$('bar'+i).style.width=Math.abs(p)/max*100+'%';$('bar'+i).style.background=p<0?'#b45b4f':'#328365'});
+ let days=Math.max(1,num('cnDays')),margin=Math.min(100,num('cnMargin'))/100,sales=num('cnSales')*days,fixed=num('cnRent')+num('cnStaff')+num('cnOther'),dep=num('cnDep'),wages=partners.reduce((a,p)=>a+(p.active?Math.max(0,+p.wage||0):0),0),cash=sales*margin-fixed-wages,profit=cash-dep,share=partners.reduce((a,p)=>a+p.share,0),valid=Math.abs(share-100)<0.01;
+ partners.forEach((p,i)=>{let el=$('shareAmt'+i);if(el)el.textContent='出资金额 '+fmt(num('cnCapital')*p.share/100)+' 元'});
+ $('shareWarning').textContent='出资比例合计 '+share.toFixed(2)+'%'+(valid?'':'，请调整至100%。');
+ $('shareWarning').className=valid?'':'bad';
+ let metric=(a,b)=>'<div class="card"><div>'+a+'</div><div class="metric">'+b+'</div></div>';
+ $('cnResults').innerHTML=metric('月销售额',fmt(sales)+'元')+metric('合伙人工资合计',fmt(wages)+'元')+metric('扣工资后现金结余',fmt(cash)+'元')+metric('扣工资及折旧后利润',fmt(profit)+'元')+metric('静态回本',cash>0?(num('cnCapital')/cash).toFixed(1)+'个月':'暂不能回本');
+ $('cnSplit').innerHTML='<h3>每月合伙人收入</h3><p>工资按参与经营情况扣除，剩余正利润按出资比例分配。亏损份额仅供协议讨论。</p><div style="overflow:auto"><table><tr><th>合伙人</th><th>工资</th><th>利润分成</th><th>工资＋分成</th><th>亏损份额</th></tr>'+partners.map(p=>{let w=p.active?p.wage:0,part=Math.max(0,profit)*p.share/100,loss=Math.max(0,-profit)*p.share/100;return '<tr><td>'+esc(p.name)+'</td><td>'+fmt(w)+'</td><td>'+(valid?fmt(part):'待确认')+'</td><td>'+(valid?fmt(w+part):'待确认')+'</td><td>'+(valid?fmt(loss):'待确认')+'</td></tr>'}).join('')+'</table></div>';
+ let be=v=>margin>0?fmt(v/margin/days)+'元/天，月销 '+fmt(v/margin)+'元':'无法达到';
+ $('cnTargets').innerHTML='<b>现金保本（含工资）</b> '+be(fixed+wages)+'<br><b>含折旧保本</b> '+be(fixed+wages+dep)+'<br><b>全店月利润2万</b> '+be(fixed+wages+dep+20000)+'<br><b>全店月利润3万</b> '+be(fixed+wages+dep+30000);
+ let profits=cases.map(s=>s*days*margin-fixed-wages-dep),max=Math.max(1,...profits.map(Math.abs));
+ profits.forEach((p,i)=>{let el=$('case'+i);if(!el)return;el.textContent='月销 '+fmt(cases[i]*days)+' · 利润 '+fmt(p);el.className=p<0?'bad':'';$('bar'+i).style.width=Math.abs(p)/max*100+'%';$('bar'+i).style.background=p<0?'#b45b4f':'#328365'});
+}
+function balance(i,value){
+ value=Math.max(0,Math.min(100,value));let rest=100-value,others=partners.map((p,j)=>j).filter(j=>j!==i);partners[i].share=others.length?value:100;
+ let total=others.reduce((a,j)=>a+partners[j].share,0),used=0;
+ others.forEach((j,k)=>{let n=k===others.length-1?Math.round((rest-used)*100)/100:Math.round((total?rest*partners[j].share/total:rest/others.length)*100)/100;partners[j].share=n;used+=n});
+ $('partnersNew').querySelectorAll('[data-k="share"]').forEach(t=>{if(+t.dataset.i!==i)t.value=partners[+t.dataset.i].share});
 }
 renderPartners();renderCases();update();
-calc.addEventListener('input',e=>{let t=e.target;if(t.dataset.k){let p=partners[+t.dataset.i];p[t.dataset.k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,+t.value||0):t.value;if(t.dataset.k==='active')t.closest('.partnerRow').querySelector('[data-k=wage]').disabled=!t.checked}if(t.dataset.case!==undefined)cases[+t.dataset.case]=Math.max(0,+t.value||0);update()});
+calc.addEventListener('input',saveModel);calc.addEventListener('click',()=>setTimeout(saveModel,0));
+calc.addEventListener('input',e=>{let t=e.target;if(t.dataset.k){let i=+t.dataset.i,p=partners[i];if(t.dataset.k==='share')balance(i,+t.value||0);else if(t.dataset.k==='active'){p.active=t.checked;renderPartners()}else if(t.dataset.k==='wage')p.wage=Math.max(0,+t.value||0);else p.name=t.value}if(t.dataset.case!==undefined)cases[+t.dataset.case]=Math.max(0,+t.value||0);update()});
 $('addPartner').onclick=()=>{partners.push({name:'合伙人'+(partners.length+1),share:0,active:false,wage:4000});renderPartners();update()};
-$('partnersNew').onclick=e=>{if(e.target.dataset.remove!==undefined&&partners.length>1){partners.splice(+e.target.dataset.remove,1);renderPartners();update()}};
+$('partnersNew').onclick=e=>{if(e.target.dataset.remove!==undefined&&partners.length>1){partners.splice(+e.target.dataset.remove,1);let sum=partners.reduce((a,p)=>a+p.share,0),used=0;partners.forEach((p,i)=>{p.share=i===partners.length-1?Math.round((100-used)*100)/100:Math.round((sum?p.share/sum*100:100/partners.length)*100)/100;used+=p.share});renderPartners();update()}};
 $('addCase').onclick=()=>{cases.push(15000);renderCases();update()};
+$('cnCases').onclick=e=>{if(e.target.dataset.caseRemove!==undefined){cases.splice(+e.target.dataset.caseRemove,1);renderCases();update()}};
 })();
+
