@@ -40,6 +40,20 @@ $('addCost5').onclick=()=>{state.costs.push(['新增项目',0]);costs();total();
 let place=$('placeNew'), info=el('div');info.className='v5box';
 info.innerHTML=bt?'<h3>周边与轨道核实</h3><p>地图可见合和一巷周边住宅楼、优家公寓、星云雅居及餐饮零售。零食有鸣、美宜佳、中业爱民便利店为地图或示意图标注，实际营业及距离需现场核实。街道级产业园不能直接算作门前客流。</p><p>政府资料确认坂田已有地铁 5、10 号线，另有多条线路规划建设。路人所述 1–3 年通车尚未核实到此铺位对应站点及开通日期，基础测算不计未来地铁增量。</p><div class="v5links"><a href="https://www.lg.gov.cn/xxgk/ztzl/btgjhjq/index.html" target="_blank" rel="noopener">坂田轨道及产业资料</a><a href="https://www.sz.gov.cn/szzt2010/wgkzl/glgk/jgxxgk/gtzy/content/post_12972772.html" target="_blank" rel="noopener">27号线工程公示</a></div>':'<h3>周边核实</h3><p>鸿基路同侧批发城入口和沿街商铺可能带来客流，对面住宅需经过路口，不能视为必经。记录实际出入口及竞争店营业情况。</p>';
 let links=el('div');links.className='v5links';let address=bt?'深圳 坂田 合和一巷 润心仁爱大药房':'深圳 龙岗 鸿基路6号 富业商品批发城';
+if(bt){
+let section=el('div');section.className='v5box';section.append(el('h3','周边点位与客流来源'),el('p','结论：优先验证合和一巷沿街零售与住宅出入口的步行路线。产业和医疗点位有潜在需求，但不能认定其人员必经门口。以下点名来自你提供的高德地图截图，营业状态和实际步行距离需现场复核。'));
+let groups=[
+['沿街商业与竞争','零食有鸣、美宜佳、环球水果大卖场、兜点零食、友家便利店、美惠便利店','优先核查各店门头、价格及客流方向。零食和便利零售分流较直接，水果店可带来购物人流。'],
+['住宅与公寓','中新十巷13号、优家公寓、岗头中心围村、宝鑫公寓、湾区时代青年社区云谷1号店','沿街住宅与公寓有日常补货需求。需实查楼栋出口、门禁及是否经过铺位同侧。中心围村范围较大，不能全部计入。'],
+['企业与产业线索','嘉联实业、惠天地木业油漆、瓦尔塔蓄电池、国科电脑监控安防','地图标注为企业或商户，办公人数及出入口未知。工作日午晚间观察员工进出，不能按企业数量推算人数。'],
+['医疗与服务','龙岗区第二人民医院岗头社区健康服务中心、立丰药房、润心仁爱大药房','医疗服务可能带来短时饮水及即时消费需求，需核对入口与道路阻隔。'],
+['片区级产业与交通','天安云谷、华为坂田园区、岗头站','公开资料可确认片区产业和轨道布局。距本铺的实际步行路径及员工通勤方向尚未核实，暂不计入确定客流。']
+];
+groups.forEach(([title,names,desc])=>{let card=el('div');card.className='v5box';card.append(el('h3',title),el('p',desc));let list=el('div');list.className='v5links';names.split('、').forEach(name=>{let a=el('a',name+' ↗');a.href='https://uri.amap.com/search?keyword='+encodeURIComponent('深圳 坂田 '+name)+'&city=深圳&view=map';a.target='_blank';a.rel='noopener';list.append(a)});card.append(list);section.append(card)});
+section.append(el('p','建议现场分三条线计数：同侧商业街横向经过、住宅巷口进出、跨道路或河道绕行。每条线分别记录方向、经过人数、进店人数和成交数，避免重复计算。'));
+let src=el('div');src.className='v5links';[['高德网页版','https://ditu.amap.com/'],['深圳轨道站点周边规划资料','https://www.szmc.net/SMARTC/upload/file/20240925/1727251696167036498.pdf#page=120'],['坂田街道产业及轨道资料','https://www.lg.gov.cn/xxgk/ztzl/btgjhjq/index.html']].forEach(([t,url])=>{let a=el('a',t);a.href=url;a.target='_blank';a.rel='noopener';src.append(a)});section.append(src);
+info.append(section);
+}
 ['住宅区','写字楼','产业园','商场'].forEach(k=>{let a=el('a','地图查找'+k);a.href='https://uri.amap.com/search?keyword='+encodeURIComponent(address+' '+k)+'&city=深圳&view=map';a.target='_blank';a.rel='noopener';links.append(a)});info.append(links);
 let notes=el('textarea');notes.rows=3;notes.placeholder='记录附近楼栋、出入口、步行路线与核实结果';notes.value=state.notes.place||'';notes.oninput=()=>{state.notes.place=notes.value;save()};info.append(notes);
 let media=el('div');media.className='v5media';let file=el('input');file.type='file';file.accept='image/*,video/*';file.multiple=true;
