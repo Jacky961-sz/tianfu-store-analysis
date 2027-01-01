@@ -45,3 +45,4 @@ $('checksList').innerHTML=tasks.map(t=>'<p><label><input style="width:auto" type
 function progress(){$('progress').textContent='已核实 '+document.querySelectorAll('#checksList input:checked').length+' / '+tasks.length}
 $('checksList').addEventListener('change',progress);progress();update();
 </script></html>
+<script src="report-enhance.js"></script>
