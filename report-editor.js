@@ -50,6 +50,17 @@ let groups=[
 ['片区级产业与交通','天安云谷、华为坂田园区、岗头站','公开资料可确认片区产业和轨道布局。距本铺的实际步行路径及员工通勤方向尚未核实，暂不计入确定客流。']
 ];
 groups.forEach(([title,names,desc])=>{let card=el('div');card.className='v5box';card.append(el('h3',title),el('p',desc));let list=el('div');list.className='v5links';names.split('、').forEach(name=>{let a=el('a',name+' ↗');a.href='https://uri.amap.com/search?keyword='+encodeURIComponent('深圳 坂田 '+name)+'&city=深圳&view=map';a.target='_blank';a.rel='noopener';list.append(a)});card.append(list);section.append(card)});
+let measured=el('div');measured.className='v5box';
+measured.append(el('h3','高德实查 · 以药房为中心 1 公里'),el('p','高德网页版周边搜索显示的点位距离。距离对应药房地图标记，不能视作实际步行距离或必经门口。意向铺位与药房门头有偏差时需重新测量。'));
+let measuredGroups=[
+['商场',[['恒辉百货','193米'],['鑫源盛商业广场','288米'],['星耀里商场','430米'],['江南时代广场','904米'],['华创里购物中心','932米']]],
+['住宅公寓',[['优家公寓','＜100米'],['岗头中心围村','134米'],['岗头新围仔','233米'],['泊寓华为基地店公寓（张衡路分店）','265米'],['天安云谷一期','764米'],['禾坪岗村','812米']]],
+['办公楼',[['华为研发生产楼','259米'],['元征科技园研发楼','273米'],['名筑大厦','345米'],['汉富科技大厦','402米'],['岗头发展大厦','420米'],['天安云谷2期','633米']]],
+['直接竞对',[['兜点零食（中新店）','＜100米'],['零食有鸣（岗头中心市场店）','＜100米'],['零食很忙（广东深圳岗头店）','145米'],['美宜佳（中新路店）','＜100米'],['美宜佳（中心围粤34893店）','＜100米'],['中业爱民便利店（中心八巷店）','＜100米'],['优客便利店','＜100米']]]
+];
+measuredGroups.forEach(([title,rows])=>{measured.append(el('h3',title));let table=el('table');table.style.width='100%';rows.forEach(([name,dist])=>{let tr=el('tr'),td=el('td'),a=el('a',name);a.href='https://ditu.amap.com/ssr/search?query='+encodeURIComponent('深圳 坂田 '+name)+'&city='+encodeURIComponent('深圳');a.target='_blank';a.rel='noopener';td.append(a);tr.append(td,el('td',dist));table.append(tr)});measured.append(table)});
+measured.append(el('p','判断：近距离零食和便利店密集，需优先核查同侧门头、价格和营业状态。百货与住宅可能贡献购物及补货人流，办公楼可能贡献午间和下班需求。商场、办公楼的实际人流及经过本铺的比例仍需现场计数。'));
+let mapSource=el('a','高德地图 · 药房周边搜索入口');mapSource.href='https://ditu.amap.com/ssr/search?query='+encodeURIComponent('深圳 坂田 润心仁爱大药房')+'&city='+encodeURIComponent('深圳');mapSource.target='_blank';mapSource.rel='noopener';measured.append(mapSource);section.prepend(measured);
 section.append(el('p','建议现场分三条线计数：同侧商业街横向经过、住宅巷口进出、跨道路或河道绕行。每条线分别记录方向、经过人数、进店人数和成交数，避免重复计算。'));
 let src=el('div');src.className='v5links';[['高德网页版','https://ditu.amap.com/'],['深圳轨道站点周边规划资料','https://www.szmc.net/SMARTC/upload/file/20240925/1727251696167036498.pdf#page=120'],['坂田街道产业及轨道资料','https://www.lg.gov.cn/xxgk/ztzl/btgjhjq/index.html']].forEach(([t,url])=>{let a=el('a',t);a.href=url;a.target='_blank';a.rel='noopener';src.append(a)});section.append(src);
 info.append(section);
